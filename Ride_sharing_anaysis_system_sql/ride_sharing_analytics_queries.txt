@@ -1,0 +1,227 @@
+1.Display all drivers and their ratings
+
+ select name,rating from drivers;
++---------------+--------+
+| name          | rating |
++---------------+--------+
+| Aman Kumar    |   4.85 |
+| Priya Shah    |   4.92 |
+| Rajat Verma   |   4.70 |
+| Neha Gupta    |   4.60 |
+| Suresh Patel  |   4.40 |
+| Arjun Rao     |   4.75 |
+| Kiran Mehta   |   4.90 |
+| Deepika Singh |   4.55 |
+| Vivek Sharma  |   4.80 |
+| Rohit Nair    |   4.65 |
++---------------+--------+
+
+
+2.List all riders who are female
+
+ select rider_id,name,gender from riders where gender = 'female';
++----------+--------+--------+
+| rider_id | name   | gender |
++----------+--------+--------+
+|        2 | Rider2 | female |
+|        3 | Rider3 | female |
+|        7 | Rider7 | female |
+|        9 | Rider9 | female |
++----------+--------+--------+
+
+
+3.Show all completed rides
+
+select * from rides where status = 'completed';
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+-----------+-----------------+---------------------+
+| ride_id | driver_id | rider_id | distance_km | fare   | ride_date           | start_city | end_city  | status    | rating_by_rider | created_at          |
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+-----------+-----------------+---------------------+
+|       1 |         1 |        1 |        5.50 | 120.00 | 2025-10-01 08:10:00 | Mumbai     | Mumbai    | completed |            4.90 | 2025-11-09 18:31:05 |
+|       2 |         2 |        3 |       12.00 | 300.00 | 2025-10-02 09:45:00 | Delhi      | Delhi     | completed |            4.70 | 2025-11-09 18:31:05 |
+|       3 |         3 |        2 |        7.20 | 180.00 | 2025-10-03 11:30:00 | Bangalore  | Bangalore | completed |            4.80 | 2025-11-09 18:31:05 |
+|       4 |         4 |        5 |       15.00 | 400.00 | 2025-10-04 19:00:00 | Hyderabad  | Hyderabad | completed |            4.50 | 2025-11-09 18:31:05 |
+|       6 |         6 |        6 |        9.50 | 220.00 | 2025-10-06 14:40:00 | Chennai    | Chennai   | completed |            4.80 | 2025-11-09 18:31:05 |
+|       7 |         7 |        8 |        3.00 |  80.00 | 2025-10-07 09:25:00 | Pune       | Pune      | completed |            5.00 | 2025-11-09 18:31:05 |
+|       9 |         9 |       10 |       10.00 | 250.00 | 2025-10-09 12:10:00 | Jaipur     | Jaipur    | completed |            4.60 | 2025-11-09 18:31:05 |
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+-----------+-----------------+---------------------+
+
+
+4.Find all rides in a specific city (e.g., 'Delhi')
+
+ select * from rides where start_city = 'Delhi';
++---------+-----------+----------+-------------+--------+---------------------+------------+----------+-----------+-----------------+---------------------+
+| ride_id | driver_id | rider_id | distance_km | fare   | ride_date           | start_city | end_city | status    | rating_by_rider | created_at          |
++---------+-----------+----------+-------------+--------+---------------------+------------+----------+-----------+-----------------+---------------------+
+|       2 |         2 |        3 |       12.00 | 300.00 | 2025-10-02 09:45:00 | Delhi      | Delhi    | completed |            4.70 | 2025-11-09 18:31:05 |
++---------+-----------+----------+-------------+--------+---------------------+------------+----------+-----------+-----------------+---------------------+
+
+
+5.List top 5 highest fare rides
+
+ select ride_id,driver_id,rider_id,distance_km,fare,start_city,status from rides order by fare desc limit 5;
++---------+-----------+----------+-------------+--------+------------+---------------------+
+| ride_id | driver_id | rider_id | distance_km | fare   | start_city | status              |
++---------+-----------+----------+-------------+--------+------------+---------------------+
+|       4 |         4 |        5 |       15.00 | 400.00 | Hyderabad  | completed           |
+|       2 |         2 |        3 |       12.00 | 300.00 | Delhi      | completed           |
+|       9 |         9 |       10 |       10.00 | 250.00 | Jaipur     | completed           |
+|       6 |         6 |        6 |        9.50 | 220.00 | Chennai    | completed           |
+|      10 |        10 |        7 |        8.00 | 200.00 | Kochi      | cancelled_by_driver |
++---------+-----------+----------+-------------+--------+------------+---------------------+
+
+
+6.Find average driver rating per city
+
+ select start_city as city,avg(rating_by_rider) as avg_driver_rating from rides group by start_city;
++-----------+-------------------+
+| city      | avg_driver_rating |
++-----------+-------------------+
+| Ahmedabad |              NULL |
+| Bangalore |          4.800000 |
+| Chennai   |          4.800000 |
+| Delhi     |          4.700000 |
+| Hyderabad |          4.500000 |
+| Jaipur    |          4.600000 |
+| Kochi     |              NULL |
+| Kolkata   |              NULL |
+| Mumbai    |          4.900000 |
+| Pune      |          5.000000 |
++-----------+-------------------+
+
+
+7.Find the total number of rides per status
+
+ select status,count(*) as total_rides from rides group by status;
++---------------------+-------------+
+| status              | total_rides |
++---------------------+-------------+
+| completed           |           7 |
+| cancelled_by_rider  |           1 |
+| cancelled_by_driver |           1 |
+| no_show             |           1 |
++---------------------+-------------+
+
+8.Find the total fare collected by each driver
+
+ select d.name,sum(r.fare) as total_earning from rides r left join drivers d on r.driver_id = d.driver_id where r.status = 'completed' group by d.name;
++--------------+---------------+
+| name         | total_earning |
++--------------+---------------+
+| Aman Kumar   |        120.00 |
+| Priya Shah   |        300.00 |
+| Rajat Verma  |        180.00 |
+| Neha Gupta   |        400.00 |
+| Arjun Rao    |        220.00 |
+| Kiran Mehta  |         80.00 |
+| Vivek Sharma |        250.00 |
++--------------+---------------+
+
+
+9.Calculate average fare per km per city
+
+ select start_city as city,sum(fare)/sum(distance_km) as avg_fare_per_km from rides where status = 'completed' group by start_city;
++-----------+-----------------+
+| city      | avg_fare_per_km |
++-----------+-----------------+
+| Mumbai    |       21.818182 |
+| Delhi     |       25.000000 |
+| Bangalore |       25.000000 |
+| Hyderabad |       26.666667 |
+| Chennai   |       23.157895 |
+| Pune      |       26.666667 |
+| Jaipur    |       25.000000 |
++-----------+-----------------+
+
+
+10.Show how many rides each rider has taken
+
+select ri.name as rider_name,count(r.rider_id) as number_of_rides from rides r join riders ri on r.rider_id = ri.rider_id group by ri.name;
++------------+-----------------+
+| rider_name | number_of_rides |
++------------+-----------------+
+| Rider1     |               1 |
+| Rider2     |               1 |
+| Rider3     |               1 |
+| Rider4     |               1 |
+| Rider5     |               1 |
+| Rider6     |               1 |
+| Rider7     |               1 |
+| Rider8     |               1 |
+| Rider9     |               1 |
+| Rider10    |               1 |
++------------+-----------------+
+
+
+11.List all drivers with rating above 4.7
+
+ select * from drivers where rating > 4.7;
++-----------+--------------+--------+---------+---------------------+
+| driver_id | name         | rating | city    | created_at          |
++-----------+--------------+--------+---------+---------------------+
+|         1 | Aman Kumar   |   4.85 | Mumbai  | 2025-11-09 18:28:04 |
+|         2 | Priya Shah   |   4.92 | Delhi   | 2025-11-09 18:28:04 |
+|         6 | Arjun Rao    |   4.75 | Chennai | 2025-11-09 18:28:04 |
+|         7 | Kiran Mehta  |   4.90 | Pune    | 2025-11-09 18:28:04 |
+|         9 | Vivek Sharma |   4.80 | Jaipur  | 2025-11-09 18:28:04 |
++-----------+--------------+--------+---------+---------------------+
+
+
+12.Show number of rides handled by each driver (completed only)
+
+ select d.name as driver_name,count(r.rider_id) as total_rides from rides r join drivers d on r.driver_id = d.driver_id where r.status =  'completed' group by d.name;
++--------------+-------------+
+| driver_name  | total_rides |
++--------------+-------------+
+| Aman Kumar   |           1 |
+| Priya Shah   |           1 |
+| Rajat Verma  |           1 |
+| Neha Gupta   |           1 |
+| Arjun Rao    |           1 |
+| Kiran Mehta  |           1 |
+| Vivek Sharma |           1 |
++--------------+-------------+
+
+
+13.Find average fare and distance for each city
+
+ select start_city as city,avg(fare) as avg_fare,avg(distance_km) as avg_distance from rides group by start_city;
++-----------+------------+--------------+
+| city      | avg_fare   | avg_distance |
++-----------+------------+--------------+
+| Ahmedabad | 150.000000 |     6.000000 |
+| Bangalore | 180.000000 |     7.200000 |
+| Chennai   | 220.000000 |     9.500000 |
+| Delhi     | 300.000000 |    12.000000 |
+| Hyderabad | 400.000000 |    15.000000 |
+| Jaipur    | 250.000000 |    10.000000 |
+| Kochi     | 200.000000 |     8.000000 |
+| Kolkata   | 110.000000 |     4.500000 |
+| Mumbai    | 120.000000 |     5.500000 |
+| Pune      |  80.000000 |     3.000000 |
++-----------+------------+--------------+
+
+
+14.Display rides where fare is above average
+
+ select ride_id,driver_id,distance_km,fare from rides where fare > (select avg(fare) from rides);
++---------+-----------+-------------+--------+
+| ride_id | driver_id | distance_km | fare   |
++---------+-----------+-------------+--------+
+|       2 |         2 |       12.00 | 300.00 |
+|       4 |         4 |       15.00 | 400.00 |
+|       6 |         6 |        9.50 | 220.00 |
+|       9 |         9 |       10.00 | 250.00 |
++---------+-----------+-------------+--------+
+
+
+15.Show top 3 cities with the highest total revenue
+
+ select start_city as city,sum(fare) as total_revenue from rides where status = 'completed' group by start_city order by total_revenue desc limit 3;
++-----------+---------------+
+| city      | total_revenue |
++-----------+---------------+
+| Hyderabad |        400.00 |
+| Delhi     |        300.00 |
+| Jaipur    |        250.00 |
++-----------+---------------+
+

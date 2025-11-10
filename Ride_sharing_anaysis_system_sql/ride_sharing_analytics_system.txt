@@ -1,0 +1,186 @@
+create database ride_sharing_analytics_system;
+use ride_sharing_analytics_system;
+
+create table drivers (
+  driver_id int auto_increment primary key,
+  name varchar(50) not null,
+  rating decimal(3,2) default 5.00,
+  city varchar(50),
+  created_at datetime default current_timestamp
+);
+
+desc drivers;
++------------+--------------+------+-----+-------------------+-------------------+
+| Field      | Type         | Null | Key | Default           | Extra             |
++------------+--------------+------+-----+-------------------+-------------------+
+| driver_id  | int          | NO   | PRI | NULL              | auto_increment    |
+| name       | varchar(50)  | NO   |     | NULL              |                   |
+| rating     | decimal(3,2) | YES  |     | 5.00              |                   |
+| city       | varchar(50)  | YES  |     | NULL              |                   |
+| created_at | datetime     | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++------------+--------------+------+-----+-------------------+-------------------+
+
+insert into drivers (name, rating, city) values
+('Aman Kumar', 4.85, 'Mumbai'),
+('Priya Shah', 4.92, 'Delhi'),
+('Rajat Verma', 4.70, 'Bangalore'),
+('Neha Gupta', 4.60, 'Hyderabad'),
+('Suresh Patel', 4.40, 'Ahmedabad'),
+('Arjun Rao', 4.75, 'Chennai'),
+('Kiran Mehta', 4.90, 'Pune'),
+('Deepika Singh', 4.55, 'Kolkata'),
+('Vivek Sharma', 4.80, 'Jaipur'),
+('Rohit Nair', 4.65, 'Kochi');
+
+ select * from drivers;
++-----------+---------------+--------+-----------+---------------------+
+| driver_id | name          | rating | city      | created_at          |
++-----------+---------------+--------+-----------+---------------------+
+|         1 | Aman Kumar    |   4.85 | Mumbai    | 2025-11-09 18:28:04 |
+|         2 | Priya Shah    |   4.92 | Delhi     | 2025-11-09 18:28:04 |
+|         3 | Rajat Verma   |   4.70 | Bangalore | 2025-11-09 18:28:04 |
+|         4 | Neha Gupta    |   4.60 | Hyderabad | 2025-11-09 18:28:04 |
+|         5 | Suresh Patel  |   4.40 | Ahmedabad | 2025-11-09 18:28:04 |
+|         6 | Arjun Rao     |   4.75 | Chennai   | 2025-11-09 18:28:04 |
+|         7 | Kiran Mehta   |   4.90 | Pune      | 2025-11-09 18:28:04 |
+|         8 | Deepika Singh |   4.55 | Kolkata   | 2025-11-09 18:28:04 |
+|         9 | Vivek Sharma  |   4.80 | Jaipur    | 2025-11-09 18:28:04 |
+|        10 | Rohit Nair    |   4.65 | Kochi     | 2025-11-09 18:28:04 |
++-----------+---------------+--------+-----------+---------------------+
+
+
+create table riders (
+  rider_id int auto_increment primary key,
+  name varchar(50) not null,
+  gender enum('male','female','other') default 'other',
+  created_at datetime default current_timestamp
+);
+
+desc riders;
++------------+-------------------------------+------+-----+-------------------+-------------------+
+| Field      | Type                          | Null | Key | Default           | Extra             |
++------------+-------------------------------+------+-----+-------------------+-------------------+
+| rider_id   | int                           | NO   | PRI | NULL              | auto_increment    |
+| name       | varchar(50)                   | NO   |     | NULL              |                   |
+| gender     | enum('male','female','other') | YES  |     | other             |                   |
+| created_at | datetime                      | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++------------+-------------------------------+------+-----+-------------------+-------------------+
+
+insert into riders (name, gender) values
+('Rider1', 'male'),
+('Rider2', 'female'),
+('Rider3', 'female'),
+('Rider4', 'male'),
+('Rider5', 'other'),
+('Rider6', 'male'),
+('Rider7', 'female'),
+('Rider8', 'male'),
+('Rider9', 'female'),
+('Rider10', 'male');
+
+select * from riders;
++----------+---------+--------+---------------------+
+| rider_id | name    | gender | created_at          |
++----------+---------+--------+---------------------+
+|        1 | Rider1  | male   | 2025-11-09 18:29:59 |
+|        2 | Rider2  | female | 2025-11-09 18:29:59 |
+|        3 | Rider3  | female | 2025-11-09 18:29:59 |
+|        4 | Rider4  | male   | 2025-11-09 18:29:59 |
+|        5 | Rider5  | other  | 2025-11-09 18:29:59 |
+|        6 | Rider6  | male   | 2025-11-09 18:29:59 |
+|        7 | Rider7  | female | 2025-11-09 18:29:59 |
+|        8 | Rider8  | male   | 2025-11-09 18:29:59 |
+|        9 | Rider9  | female | 2025-11-09 18:29:59 |
+|       10 | Rider10 | male   | 2025-11-09 18:29:59 |
++----------+---------+--------+---------------------+
+
+
+create table rides (
+  ride_id int auto_increment primary key,
+  driver_id int not null,
+  rider_id int not null,
+  distance_km decimal(6,2) not null,
+  fare decimal(8,2) not null,
+  ride_date datetime not null,
+  start_city varchar(50),
+  end_city varchar(50),
+  status enum('completed','cancelled_by_rider','cancelled_by_driver','no_show') default 'completed',
+  rating_by_rider decimal(3,2) default null,
+  created_at datetime default current_timestamp,
+  foreign key (driver_id) references drivers(driver_id),
+  foreign key (rider_id) references riders(rider_id)
+);
+
+ desc rides;
++-----------------+------------------------------------------------------------------------+------+-----+-------------------+-------------------+
+| Field           | Type                                                                   | Null | Key | Default           | Extra             |
++-----------------+------------------------------------------------------------------------+------+-----+-------------------+-------------------+
+| ride_id         | int                                                                    | NO   | PRI | NULL              | auto_increment    |
+| driver_id       | int                                                                    | NO   | MUL | NULL              |                   |
+| rider_id        | int                                                                    | NO   | MUL | NULL              |                   |
+| distance_km     | decimal(6,2)                                                           | NO   |     | NULL              |                   |
+| fare            | decimal(8,2)                                                           | NO   |     | NULL              |                   |
+| ride_date       | datetime                                                               | NO   |     | NULL              |                   |
+| start_city      | varchar(50)                                                            | YES  |     | NULL              |                   |
+| end_city        | varchar(50)                                                            | YES  |     | NULL              |                   |
+| status          | enum('completed','cancelled_by_rider','cancelled_by_driver','no_show') | YES  |     | completed         |                   |
+| rating_by_rider | decimal(3,2)                                                           | YES  |     | NULL              |                   |
+| created_at      | datetime                                                               | YES  |     | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
++-----------------+------------------------------------------------------------------------+------+-----+-------------------+-------------------
+
+insert into rides (driver_id, rider_id, distance_km, fare, ride_date, start_city, end_city, status, rating_by_rider) values
+(1, 1, 5.5, 120.00, '2025-10-01 08:10:00', 'Mumbai', 'Mumbai', 'completed', 4.9),
+(2, 3, 12.0, 300.00, '2025-10-02 09:45:00', 'Delhi', 'Delhi', 'completed', 4.7),
+(3, 2, 7.2, 180.00, '2025-10-03 11:30:00', 'Bangalore', 'Bangalore', 'completed', 4.8),
+(4, 5, 15.0, 400.00, '2025-10-04 19:00:00', 'Hyderabad', 'Hyderabad', 'completed', 4.5),
+(5, 4, 6.0, 150.00, '2025-10-05 20:10:00', 'Ahmedabad', 'Ahmedabad', 'cancelled_by_rider', NULL),
+(6, 6, 9.5, 220.00, '2025-10-06 14:40:00', 'Chennai', 'Chennai', 'completed', 4.8),
+(7, 8, 3.0, 80.00, '2025-10-07 09:25:00', 'Pune', 'Pune', 'completed', 5.0),
+(8, 9, 4.5, 110.00, '2025-10-08 18:15:00', 'Kolkata', 'Kolkata', 'no_show', NULL),
+(9, 10, 10.0, 250.00, '2025-10-09 12:10:00', 'Jaipur', 'Jaipur', 'completed', 4.6),
+(10, 7, 8.0, 200.00, '2025-10-10 17:45:00', 'Kochi', 'Kochi', 'cancelled_by_driver', NULL);
+
+select * from rides;
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+---------------------+-----------------+---------------------+
+| ride_id | driver_id | rider_id | distance_km | fare   | ride_date           | start_city | end_city  | status              | rating_by_rider | created_at          |
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+---------------------+-----------------+---------------------+
+|       1 |         1 |        1 |        5.50 | 120.00 | 2025-10-01 08:10:00 | Mumbai     | Mumbai    | completed           |            4.90 | 2025-11-09 18:31:05 |
+|       2 |         2 |        3 |       12.00 | 300.00 | 2025-10-02 09:45:00 | Delhi      | Delhi     | completed           |            4.70 | 2025-11-09 18:31:05 |
+|       3 |         3 |        2 |        7.20 | 180.00 | 2025-10-03 11:30:00 | Bangalore  | Bangalore | completed           |            4.80 | 2025-11-09 18:31:05 |
+|       4 |         4 |        5 |       15.00 | 400.00 | 2025-10-04 19:00:00 | Hyderabad  | Hyderabad | completed           |            4.50 | 2025-11-09 18:31:05 |
+|       5 |         5 |        4 |        6.00 | 150.00 | 2025-10-05 20:10:00 | Ahmedabad  | Ahmedabad | cancelled_by_rider  |            NULL | 2025-11-09 18:31:05 |
+|       6 |         6 |        6 |        9.50 | 220.00 | 2025-10-06 14:40:00 | Chennai    | Chennai   | completed           |            4.80 | 2025-11-09 18:31:05 |
+|       7 |         7 |        8 |        3.00 |  80.00 | 2025-10-07 09:25:00 | Pune       | Pune      | completed           |            5.00 | 2025-11-09 18:31:05 |
+|       8 |         8 |        9 |        4.50 | 110.00 | 2025-10-08 18:15:00 | Kolkata    | Kolkata   | no_show             |            NULL | 2025-11-09 18:31:05 |
+|       9 |         9 |       10 |       10.00 | 250.00 | 2025-10-09 12:10:00 | Jaipur     | Jaipur    | completed           |            4.60 | 2025-11-09 18:31:05 |
+|      10 |        10 |        7 |        8.00 | 200.00 | 2025-10-10 17:45:00 | Kochi      | Kochi     | cancelled_by_driver |            NULL | 2025-11-09 18:31:05 |
++---------+-----------+----------+-------------+--------+---------------------+------------+-----------+---------------------+-----------------+
+
+
+ create index idx_rides_date on rides(ride_date);
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+ create index idx_rides_start_city on rides(start_city);
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+ create index idx_rides_status on rides(status);
+Query OK, 0 rows affected (0.03 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+ create index idx_drivers_city on drivers(city);
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+ show index from rides;
++-------+------------+----------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table | Non_unique | Key_name             | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++-------+------------+----------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| rides |          0 | PRIMARY              |            1 | ride_id     | A         |          10 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| rides |          1 | driver_id            |            1 | driver_id   | A         |          10 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| rides |          1 | rider_id             |            1 | rider_id    | A         |          10 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| rides |          1 | idx_rides_date       |            1 | ride_date   | A         |          10 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
+| rides |          1 | idx_rides_start_city |            1 | start_city  | A         |          10 |     NULL |   NULL | YES  | BTREE      |         |               | YES     | NULL       |
+| rides |          1 | idx_rides_status     |            1 | status      | A         |           4 |     NULL |   NULL | YES  | BTREE      |         |               | YES     | NULL       |
++-------+------------+----------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
